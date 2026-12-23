@@ -65,28 +65,46 @@ SELECT * FROM STUDENTS WHERE DEPTID = 9
 -- Q9. [Complex] Show the number of students in EVERY department (DeptCode and StudentCount), including departments
 --     that have no students, which must show 0. Why must you use COUNT(s.StudentId) and not COUNT(*)?
 --     Tables: Departments, Students
-SELECT D.DEPTNAME,COUNT(s.StudentId) AS STUDENTCOUNT FROM DEPARTMENTS D LEFT JOIN STUDENTS S ON S.DEPTID = D.DEPTID 
-GROUP BY D.DEPTNAME ORDER BY STUDENTCOUNT DESC
+SELECT D.DEPTCODE,COUNT(*) AS STUDENTCOUNT FROM DEPARTMENTS D LEFT JOIN STUDENTS S ON S.DEPTID = D.DEPTID 
+GROUP BY D.DEPTCODE 
+
+
+SELECT D.DEPTCODE,COUNT(s.StudentId) AS STUDENTCOUNT FROM DEPARTMENTS D LEFT JOIN STUDENTS S ON S.DEPTID = D.DEPTID 
+GROUP BY D.DEPTCODE 
+
+SELECT D.DEPTCODE,COUNT(s.StudentId) AS STUDENTCOUNT FROM DEPARTMENTS D INNER JOIN STUDENTS S ON S.DEPTID = D.DEPTID 
+GROUP BY D.DEPTCODE
 
 -- Q10. [Complex] For every department, list its Active students (DeptCode, FirstName). Departments with no Active
 --      students must still appear. First put Status = 'Active' in the WHERE clause, then move it into the
 --      ON clause. Which version is correct, and why does the other one lose departments?
 --      Tables: Departments, Students
 SELECT D.DEPTCODE,S.FIRSTNAME FROM DEPARTMENTS D LEFT JOIN STUDENTS S ON S.DEPTID = D.DEPTID WHERE S.Status = 'ACTIVE' 
-SELECT D.DEPTCODE,S.FIRSTNAME FROM DEPARTMENTS D LEFT JOIN STUDENTS S ON S.DEPTID = D.DEPTID AND S.Status = 'ACTIVE' 
 
+SELECT D.DEPTCODE,S.FIRSTNAME FROM DEPARTMENTS D LEFT JOIN STUDENTS S ON S.DEPTID = D.DEPTID AND S.STATUS = 'ACTIVE'
+
+SELECT * FROM STUDENTS 
 
 -- Q11. [Complex] Show all teachers and all departments in one result: teacher FirstName and DeptCode.
 --      Include teachers who have no department AND departments that have no teacher .
 --      Which rows have NULLs, and why?
 --      Tables: Departments, Teachers
+SELECT T.FIRSTNAME, D.DEPTCODE FROM TEACHERS T INNER JOIN DEPARTMENTS D ON T.DEPTID = D.DEPTID 
+UNION ALL
+SELECT T.FIRSTNAME, D.DEPTCODE FROM TEACHERS T LEFT JOIN DEPARTMENTS D ON T.DEPTID = D.DEPTID WHERE T.DEPTID IS NULL
+UNION ALL
+SELECT T.FIRSTNAME,D.DEPTCODE FROM DEPARTMENTS D  LEFT JOIN TEACHERS T ON T.DEPTID = D.DEPTID WHERE T.DEPTID IS NULL
+
+SELECT T.FIRSTNAME,D.DEPTCODE FROM TEACHERS T FULL JOIN DEPARTMENTS D ON T.DEPTID = D.DEPTID
+
+SELECT T.FIRSTNAME, D.DEPTCODE FROM TEACHERS T INNER JOIN DEPARTMENTS D ON T.DEPTID = D.DEPTID
 
 
 -- Q12. [Complex] The sports committee is planning an inter-department cricket league where every department plays
 --      every other department exactly once. List all the matches as Team1 and Team2 (DeptCode).
 --      How many matches are there? (Hint: CROSS JOIN the Departments table with itself.)
 --      Table: Departments
-
+SELECT T1.DEPTCODE AS TEAM1, T2.DEPTCODE AS TEAM2 FROM DEPARTMENTS T1 CROSS JOIN DEPARTMENTS T2 WHERE T1.DEPTID < T2.DEPTID
 
 
 /* ---------------------------------------------------------------------
@@ -180,11 +198,15 @@ ON T.DEPTID = D.DEPTID ORDER BY D.BLOCK
 --       (ReportsToName). The Principal reports to nobody but must still appear.
 --       (Hint: join the Teachers table to itself.)
 --       Table: Teachers
+SELECT T.FIRSTNAME +' '+ T.LASTNAME AS TEACHERNAME,M.FIRSTNAME +' '+ M.LASTNAME AS REPORTSTONAME 
+FROM TEACHERS T LEFT JOIN TEACHERS M ON T.REPORTSTO = M.TEACHERID
 
+SELECT * FROM TEACHERS
 
 -- HW18. [Complex] For each teacher who has people reporting to them, show their FirstName and how many people
 --       report to them (ReporteeCount), most first.
 --       Table: Teachers
+
 
 
 -- HW19. [Complex] Which departments, by name, have more than 25 students? Show DeptName and StudentCount.
